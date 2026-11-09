@@ -28,3 +28,9 @@ preferred-citation:
       given-names: Rui
   collection-title: "Tackling Climate Change with Machine Learning workshop at NeurIPS 2026"
   year: 2026
+  doi: "10.48550/arXiv.2611.08831"
+  url: "https://arxiv.org/abs/2611.08831"
+  identifiers:
+    - type: other
+      value: "arXiv:2611.08831"
+      description: "arXiv identifier"

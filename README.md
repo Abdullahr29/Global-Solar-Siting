@@ -8,7 +8,7 @@ resembles land that later became a solar farm, two years before construction.
 
 > 📦 **Dataset — Global Solar PV Siting Suitability (v1.0), global at 10 m, for 2025–2030: DOI coming soon** (link added here at release)<br>
 > 📄 **Paper:** Rehman, Paletta & Song, *Global Solar Siting from Geospatial Embeddings*, Tackling Climate Change with
-> Machine Learning workshop, NeurIPS 2026 — link coming soon ([citation](#citation))
+> Machine Learning workshop, NeurIPS 2026 — [arXiv:2611.08831](https://arxiv.org/abs/2611.08831) ([citation](#citation))
 
 ![Global solar suitability](figures/global_suitability_map.png)
 
@@ -171,7 +171,12 @@ If you use the code, model or dataset, please cite the paper (and the dataset DO
   title     = {Global Solar Siting from Geospatial Embeddings},
   author    = {Rehman, Abdullah and Paletta, Quentin and Song, Rui},
   booktitle = {Tackling Climate Change with Machine Learning workshop at NeurIPS 2026},
-  year      = {2026}
+  year      = {2026},
+  eprint    = {2611.08831},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi       = {10.48550/arXiv.2611.08831},
+  url       = {https://arxiv.org/abs/2611.08831}
 }
 ```
 
