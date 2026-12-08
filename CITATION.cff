@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this code, model or dataset, please cite the paper below (and the dataset DOI once available)."
+message: "If you use this code or model, please cite the paper below. If you use the dataset, please also cite it: Rehman, A., Paletta, Q. & Song, R. (2026). Global solar PV siting suitability (v1.0) [Data set]. UK Energy Data Centre. https://doi.org/10.82226/543.d.000005"
 title: "Global Solar Siting from Geospatial Embeddings: code, model and data access"
-version: 1.0.0
-date-released: 2026-10-15
+version: 1.0.1
+date-released: 2026-12-07
 license: MIT
 repository-code: "https://github.com/Abdullahr29/Global-Solar-Siting"
 authors:
@@ -34,3 +34,20 @@ preferred-citation:
     - type: other
       value: "arXiv:2611.08831"
       description: "arXiv identifier"
+references:
+  - type: data
+    title: "Global solar PV siting suitability (v1.0)"
+    authors:
+      - family-names: Rehman
+        given-names: Abdullah
+      - family-names: Paletta
+        given-names: Quentin
+      - family-names: Song
+        given-names: Rui
+    year: 2026
+    version: "1.0"
+    doi: "10.82226/543.d.000005"
+    url: "https://doi.org/10.82226/543.d.000005"
+    publisher:
+      name: "UK Energy Data Centre"
+    license: CC-BY-4.0

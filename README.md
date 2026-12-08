@@ -6,7 +6,10 @@ actually been built. A random forest + MLP ensemble reads each 10 m pixel's
 (AEF) embedding (64 numbers summarising a year of satellite observations) and predicts `P(solar)`: how much the land
 resembles land that later became a solar farm, two years before construction.
 
-> 📦 **Dataset — Global Solar PV Siting Suitability (v1.0), global at 10 m, for 2025–2030: DOI coming soon** (link added here at release)<br>
+> 📦 **Dataset:** Global Solar PV Siting Suitability (v1.0), global at 10 m, for 2025–2030:
+> DOI [10.82226/543.d.000005](https://doi.org/10.82226/543.d.000005) ·
+> [browse the files](https://data.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0) ·
+> free and open (CC BY 4.0), held by the UK Energy Data Centre<br>
 > 📄 **Paper:** Rehman, Paletta & Song, *Global Solar Siting from Geospatial Embeddings*, Tackling Climate Change with
 > Machine Learning workshop, NeurIPS 2026 — [arXiv:2611.08831](https://arxiv.org/abs/2611.08831) ([citation](#citation))
 
@@ -14,12 +17,109 @@ resembles land that later became a solar farm, two years before construction.
 
 *Mean suitability score per 0.1° cell (AEF 2025, linear scale); brighter = more suitable. Preview of the 10 m dataset.*
 
-**What you can do with this repository**
+## Get the data
+
+The full map is 855 GB, but you only need the part for your country or area. No account, sign-up or model download
+is needed. Choose one of three routes:
+
+| You want | Route |
+|---|---|
+| A country or area, cut to its outline, ready for GIS (**recommended**) | [1. One command](#1-a-country-or-area-in-one-command) |
+| The original files for a country, without Python | [2. Download the files](#2-a-countrys-files-without-python) |
+| To look at the map in QGIS before downloading anything | [3. Stream it in QGIS](#3-look-at-it-in-qgis-without-downloading) |
+
+### 1. A country or area in one command
+
+Install once (about 5 minutes; [Miniforge](https://conda-forge.org/download/) provides `conda`):
+
+```bash
+git clone https://github.com/Abdullahr29/Global-Solar-Siting.git
+cd Global-Solar-Siting
+conda env create -f environment.yml
+conda activate global-solar-siting
+```
+
+Then ask for any country (name or ISO3 code), box or polygon:
+
+```bash
+python scripts/get_dataset.py --country Kenya                    # one country, clipped to its border
+python scripts/get_dataset.py --country KEN --percentile         # + within-country percentiles (0-100)
+python scripts/get_dataset.py --bbox 23.5 37.8 24.2 38.2         # any box: west south east north, in degrees
+python scripts/get_dataset.py --region-file my_area.geojson      # your own area (GeoJSON, shapefile, GeoPackage ...)
+python scripts/get_dataset.py --country Kenya --list             # preview: which files, how large
+```
+
+Only the pixels inside your region are downloaded. For example, Malta takes about 10 seconds and Kenya a few minutes,
+depending on your connection. The results go to `outputs/dataset_<region>/`:
+
+| File | What it is |
+|---|---|
+| `mosaic_<zone>.vrt` | **open this** in QGIS, ArcGIS or Python: the whole region as one layer (one per UTM zone) |
+| `mosaic_<zone>_pct.vrt` | the same as percentiles (with `--percentile`): the share of the country's land each pixel outscores |
+| `tiles/<zone>/*.tif` | the underlying Cloud-Optimised GeoTIFFs (10 m, native UTM) |
+| `quicklook.png`, `run.json` | a preview image and a record of what was fetched |
+
+Without conda: `pip install -r requirements.txt` in a Python 3.11 environment, then the same commands. A connection
+drop is not a problem: re-run the same command and it skips what is already done.
+
+### 2. A country's files, without Python
+
+Every country has a list of its tiles. On macOS, Linux or Windows (Git Bash or WSL), this downloads Kenya's original
+files into the current folder:
+
+```bash
+BASE=https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0
+curl -s "$BASE/lookup/country_files/KEN.txt" | xargs -I{} curl -fO "$BASE/{}"
+```
+
+Replace `KEN` with any ISO3 code. All codes, names and download sizes are listed in
+[`country_summary.csv`](https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0/lookup/country_tables/country_summary.csv).
+These are whole archive tiles (about 82 km across), so tiles on a border also contain neighbouring land; route 1 clips
+to the border for you. To check a file, compare `sha256sum <file>` with the `sha256` column of
+[`index/tiles.csv`](https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0/index/tiles.csv).
+
+### 3. Look at it in QGIS without downloading
+
+Each country has a ready-made mosaic per UTM zone that QGIS can stream, loading only the part on screen:
+
+1. **Layer ▸ Add Layer ▸ Add Raster Layer…**; set *Source type* to **Protocol: HTTP(S), cloud, etc.**
+2. Paste a mosaic URL as the URI, for example Kenya's zone 37N:<br>
+   `https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0/mosaics/KEN_37N.vrt`<br>
+   (all mosaics: [`mosaics/`](https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0/mosaics/);
+   `<ISO3>_<zone>.vrt` for scores, `<ISO3>_<zone>_pct.vrt` for within-country percentiles).
+3. For the colour scheme used in the paper, load the style
+   [`suitability_score.qml`](https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0/docs/styles/suitability_score.qml)
+   (*Layer Properties ▸ Style ▸ Load Style*).
+
+### Reading the values
+
+- Each pixel holds a **suitability score from 0 to 1**: how closely the land resembles land that later became a
+  utility-scale solar farm. It ranks land for siting. It is not solar resource, yield, or a forecast that a pixel
+  will be built on.
+- Files store whole numbers 0–250. **Score = value × 0.004**, and **255 = no data** (sea, outside the land mask). The
+  scale is stored in each file, so QGIS shows 0–1 directly. In Python:
+
+  ```python
+  import rasterio
+  with rasterio.open("outputs/dataset_kenya/mosaic_37N.vrt") as src:
+      # a 100 m overview (a full country at 10 m can be billions of pixels)
+      codes = src.read(1, masked=True, out_shape=(src.height // 10, src.width // 10))
+      score = codes * 0.004                             # 0-1; no-data pixels are masked
+  ```
+
+- Scores can be compared across the globe, but some countries' scores fall in a narrow band. For national maps,
+  **percentiles** (`--percentile`, or the `_pct.vrt` mosaics) are usually the better view.
+- Full description, file layout, land mask and known limitations: [`docs/dataset.md`](docs/dataset.md). Please
+  [cite the dataset](#citation) if you use it.
+
+---
+
+**What else you can do with this repository**
 
 | | | |
 |---|---|---|
 | **Map any region, any year** | country, bounding box or your own polygon; AEF 2017 onwards; runs on a laptop, no Earth Engine | [`scripts/predict.py`](#map-any-region-and-year) |
-| **Use the released dataset** | download a country or area of the global map, as raw scores or within-country percentiles | [`scripts/get_dataset.py`](#use-the-released-dataset) |
+| **Use the released dataset** | download a country or area of the global map, as raw scores or within-country percentiles | [`scripts/get_dataset.py`](#get-the-data) |
 | **Validate a map** | score solar sites built after the map's year against random land | [`scripts/validate.py`](#reproduce-the-paper) |
 | **Reproduce the paper** | method benchmark (Table 1), forward validation, MCDA comparison, retraining | [`docs/reproduce.md`](docs/reproduce.md) |
 
@@ -30,6 +130,9 @@ land, and beats published multi-criteria (MCDA) siting by 0.06-0.30 ROC-AUC in e
 ---
 
 ## Install
+
+Only needed to map other years or areas, or to reproduce the paper. If you only want the released map, see
+[Get the data](#get-the-data): no model download is needed for that.
 
 Works on Linux, macOS (Intel and Apple Silicon) and Windows. CPU only, no GPU needed.
 
@@ -79,21 +182,13 @@ country runs are clipped to the country outline.
 
 **`--lite`** uses only the MLP half of the ensemble: under half the memory (~3.5 vs ~9 GB) and faster, at a very small accuracy
 cost (13-country forward ROC-AUC 0.918 vs 0.920; TZ-SAM 0.891 vs 0.891). Outputs are labelled as the lite variant.
+It ranks land almost identically to the full model (rank correlation ~0.98), but its values are not interchangeable
+with the released dataset, which uses the full ensemble.
 
 ## Use the released dataset
 
-The global map, **Global Solar PV Siting Suitability (v1.0)** (built from AEF 2025 for 2025–2030; 851 GB, 28,533 tiles, native UTM 10 m), is archived
-(**DOI coming soon**). You do not need to download all of it:
-
-```bash
-python scripts/get_dataset.py --country Kenya                    # raw scores for one country
-python scripts/get_dataset.py --country KEN --percentile         # + within-country percentile view
-python scripts/get_dataset.py --bbox 23.5 37.8 24.2 38.2         # any area
-python scripts/get_dataset.py --country Chile --whole-tiles       # full tiles instead of a clipped cut-out
-```
-
-The dataset's format, encoding, percentile layers, tile index, STAC catalogue and known caveats are described in
-[`docs/dataset.md`](docs/dataset.md).
+See [Get the data](#get-the-data) at the top of this page. The dataset's format, encoding, percentile layers, tile
+index, STAC catalogue and known caveats are described in [`docs/dataset.md`](docs/dataset.md).
 
 ## Reproduce the paper
 
@@ -123,7 +218,7 @@ Measured on a laptop (Apple M4 Pro, 12 cores, 24 GB RAM, home broadband), mappin
 
 Rough guide at the faster rate (the default install takes about 2.4x longer): a city region (1,000 km²) in under a
 minute; Greece (131,000 km²) 46 min (measured); Germany (357,000 km²) ~2.5 hours; the USA, China or Brazil a few days (run
-regions in parallel on several machines, or use the [released dataset](#use-the-released-dataset) for AEF 2025).
+regions in parallel on several machines, or use the [released dataset](#get-the-data) for AEF 2025).
 Speed also scales with cores and bandwidth. `--threads` sets CPU threads (default: all), `--io-threads` parallel
 downloads (default 8).
 
@@ -149,9 +244,9 @@ The code measures both of its threading strategies on first use and keeps the fa
   conda-forge's scikit-learn (`OMP: Error #15`).
 - **Reproducibility:** results match the released dataset to within ±1 code (±0.004) on about one pixel in a million;
   the residual comes from floating-point summation order in different CPUs / maths libraries.
-- **Behind a firewall / proxy:** the scripts need HTTPS access to `storage.googleapis.com` (AEF tiles),
-  `data.source.coop` (tile index) and `naciscdn.org` (country outlines, first use only). GDAL honours
-  `HTTPS_PROXY`.
+- **Behind a firewall / proxy:** the scripts need HTTPS access to `dap.ceda.ac.uk` (the released dataset and
+  model), `storage.googleapis.com` (AEF tiles), `data.source.coop` (AEF tile index) and `naciscdn.org` (country
+  outlines, first use only). GDAL honours `HTTPS_PROXY`.
 
 ## Repository layout
 
@@ -164,7 +259,12 @@ docs/             dataset.md · methods.md · model_card.md · data_sources.md �
 
 ## Citation
 
-If you use the code, model or dataset, please cite the paper (and the dataset DOI once available):
+If you use the **dataset**, please cite it and the paper:
+
+> Rehman, A., Paletta, Q. & Song, R. (2026). *Global solar PV siting suitability (v1.0)* [Data set]. UK Energy Data
+> Centre. https://doi.org/10.82226/543.d.000005
+
+If you use the code or model, please cite the paper:
 
 ```bibtex
 @inproceedings{rehman2026globalsolar,
@@ -177,6 +277,15 @@ If you use the code, model or dataset, please cite the paper (and the dataset DO
   primaryClass  = {cs.LG},
   doi       = {10.48550/arXiv.2611.08831},
   url       = {https://arxiv.org/abs/2611.08831}
+}
+
+@misc{rehman2026solardataset,
+  title     = {Global solar {PV} siting suitability (v1.0)},
+  author    = {Rehman, Abdullah and Paletta, Quentin and Song, Rui},
+  year      = {2026},
+  publisher = {UK Energy Data Centre},
+  doi       = {10.82226/543.d.000005},
+  url       = {https://doi.org/10.82226/543.d.000005}
 }
 ```
 

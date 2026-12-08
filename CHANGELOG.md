@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12)
+
+- The released dataset is public: DOI [10.82226/543.d.000005](https://doi.org/10.82226/543.d.000005) (UK Energy Data
+  Centre). `scripts/get_dataset.py` and `scripts/download_model.py` now read it by default.
+- README: a "Get the data" section right after the introduction, with three routes (one command, plain file
+  download, streaming in QGIS) and how to read the values; dataset citation added (README, `CITATION.cff`).
+
 ## 1.0.0 (2026-10)
 
 Public release accompanying the camera-ready paper and the solar_suitability v1.0 dataset.

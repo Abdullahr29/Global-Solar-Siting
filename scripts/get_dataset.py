@@ -1,5 +1,5 @@
 """Get part of the released global dataset (solar_suitability v1.0, AEF 2025): a country or any area, without
-downloading the whole 851 GB archive.
+downloading the whole 855 GB archive (DOI 10.82226/543.d.000005).
 
     python scripts/get_dataset.py --country Kenya                     # raw scores, clipped to the country
     python scripts/get_dataset.py --country KEN --percentile          # + within-country percentile view
@@ -28,8 +28,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
-# TODO(release): replace with the CEDA HTTPS root of solar_suitability_v1.0 once the DOI is minted.
-DEFAULT_ROOT = "https://data.ceda.ac.uk/PLACEHOLDER/solar_suitability_v1.0"
+# Public HTTPS root of the archived dataset (UK Energy Data Centre; DOI 10.82226/543.d.000005).
+DEFAULT_ROOT = "https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0"
 
 
 def is_url(p):
@@ -140,13 +140,10 @@ def main():
     ap.add_argument("--list", action="store_true", help="only list the tiles that would be fetched")
     ap.add_argument("--out", help="output folder (default: outputs/dataset_<region>)")
     ap.add_argument("--root", default=os.environ.get("SOLARSITING_DATASET", DEFAULT_ROOT),
-                    help="dataset root: the CEDA URL (default), a mirror URL, or a local folder")
+                    help="dataset root: the archive URL (default), a mirror URL, or a local folder")
     ap.add_argument("--refresh-index", action="store_true",
                     help="re-download the cached tile index and percentile tables (after a dataset update)")
     a = ap.parse_args()
-    if "PLACEHOLDER" in a.root:
-        sys.exit("The dataset's CEDA link is not public yet; it will be set here and in the README at release.\n"
-                 "If you have a copy (local folder or mirror URL), pass --root <folder or URL>.")
     import shapely
     from solarsiting import regions
     from solarsiting.infer import _quicklook, _vrt

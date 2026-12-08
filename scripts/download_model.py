@@ -3,7 +3,7 @@
     python scripts/download_model.py                       # -> models/solar_suitability_model_v1.0/
     python scripts/download_model.py --source <URL or folder>
 
-The model is archived with the dataset at CEDA (see README). Files: model.json (~1 kB), mlp.npz (~2 MB),
+The model is archived with the dataset (DOI 10.82226/543.d.000005; UK Energy Data Centre). Files: model.json (~1 kB), mlp.npz (~2 MB),
 rf.joblib (~2.1 GB). Interrupted downloads resume; finished files are checked against model.json.
 """
 import argparse
@@ -16,8 +16,8 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
-# TODO(release): replace with the CEDA archive URL of the model folder once the DOI is minted.
-DEFAULT_SOURCE = "https://data.ceda.ac.uk/PLACEHOLDER/solar_suitability_v1.0/model"
+# The model folder of the archived dataset.
+DEFAULT_SOURCE = "https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0/model"
 FILES = ("model.json", "mlp.npz", "rf.joblib")
 
 
@@ -51,9 +51,6 @@ def main():
     ap.add_argument("--source", default=DEFAULT_SOURCE, help="URL or local folder holding the model files")
     ap.add_argument("--out", default=os.path.join("models", "solar_suitability_model_v1.0"))
     a = ap.parse_args()
-    if "PLACEHOLDER" in a.source:
-        sys.exit("The model's CEDA archive link is not public yet (it will be added to this script and the README at "
-                 "release).\nIf you already have the files, run:  python scripts/download_model.py --source <folder or URL>")
     from solarsiting.model import sha256_16
     os.makedirs(a.out, exist_ok=True)
     for f in FILES:

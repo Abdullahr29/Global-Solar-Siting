@@ -4,7 +4,11 @@
 this repository from the AlphaEarth Foundations 2025 embedding. The map describes land as observed in 2025; the model
 learned from land two years before installation and keeps its skill for installations up to seven years after the
 imagery (ROC-AUC 0.94 at seven years; [model card](model_card.md)), hence 2025–2030. Land that changes after 2025 is not reflected.
-Archived at CEDA (DOI: *coming soon*). Licence: CC BY 4.0.
+Archived by the UK Energy Data Centre (UKEDC): DOI
+[10.82226/543.d.000005](https://doi.org/10.82226/543.d.000005), files at
+<https://data.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0> (browsable);
+scripts and direct downloads use `https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0`
+as the root (`$BASE` below). Licence: CC BY 4.0.
 
 ## What a value means
 
@@ -22,7 +26,7 @@ into a narrow band (paper, Appendix E). Within-country **percentiles** (below) a
 | | |
 |---|---|
 | Format | Cloud-Optimised GeoTIFF (COG), one file per AlphaEarth tile (~82 km x 82 km) |
-| Size | 28,533 files, 851 GB; 1.35 x 10^12 valid pixels (~135 million km²), 250 countries and territories, 114 UTM zones |
+| Size | 28,533 map files, 851 GB (855 GB with previews, index, lookups, STAC and model); 1.35 x 10^12 valid pixels (~135 million km²), 250 countries and territories, 114 UTM zones |
 | Grid | native UTM (EPSG:326zz / 327zz), 10 m, north-up |
 | Band | 1 band, `suitability`, **uint8** |
 | Encoding | value = round(P x 250); **P = value x 0.004** (scale 0.004, offset 0, stored in each file); **255 = no data** |
@@ -73,10 +77,19 @@ too few samples for a stable table (73 small territories) use the global table (
 
 ## Getting the data
 
+Step-by-step instructions for all three routes are at the top of the [README](../README.md#get-the-data).
+
 - **Part of it:** `python scripts/get_dataset.py --country <name|ISO3> [--percentile]` (or `--bbox`,
   `--region-file`; `--whole-tiles` for unclipped files). Reads only what it needs over HTTPS.
-- **A country's files directly:** `lookup/country_files/<ISO3>.txt` lists them; prepend the archive URL and fetch with `wget -i`.
-- **Everything:** the archive is 851 GB; mirror it with the tools CEDA documents.
+- **A country's files directly:** `lookup/country_files/<ISO3>.txt` lists them as paths relative to the archive
+  root. Prepend the root and fetch, e.g.
+  `curl -s "$BASE/lookup/country_files/KEN.txt" | xargs -I{} curl -fO "$BASE/{}"` or
+  `wget -B "$BASE/" -i KEN.txt`, with `BASE=https://dap.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0`.
+- **Stream without downloading:** `mosaics/*.vrt` open over HTTPS in QGIS (*Protocol: HTTP(S)*) or GDAL
+  (`/vsicurl/$BASE/mosaics/KEN_37N.vrt`); the tiles are Cloud-Optimised GeoTIFFs and the server supports range reads.
+- **Everything, or a whole folder:** the archive is 855 GB. Mirror any folder (or the root) with
+  `wget -r -np -nH --cut-dirs=5 -R "index.html*" -e robots=off "$BASE/<folder>/"`, which recreates
+  `solar_suitability_v1.0/<folder>/` locally.
 - **Open in GIS:** any `.tif` or `mosaics/*.vrt` opens in QGIS/ArcGIS; in Python, `rasterio.open(path)`; the
   scale is in the file, so `read(1, masked=True) * 0.004` gives P(solar).
 
