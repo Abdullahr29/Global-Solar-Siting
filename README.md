@@ -19,8 +19,7 @@ resembles land that later became a solar farm, two years before construction.
 
 ## Get the data
 
-The full map is 855 GB, but you only need the part for your country or area. No account, sign-up or model download
-is needed. Choose one of three routes:
+The full map is 855 GB, but you only need the part for your country or area of interest. The data is stored in a STAC catalogue and described in [`docs/dataset.md`](docs/dataset.md). No account, sign-up or model download is needed. Choose one of three routes:
 
 | You want | Route |
 |---|---|
@@ -184,11 +183,6 @@ country runs are clipped to the country outline.
 cost (13-country forward ROC-AUC 0.918 vs 0.920; TZ-SAM 0.891 vs 0.891). Outputs are labelled as the lite variant.
 It ranks land almost identically to the full model (rank correlation ~0.98), but its values are not interchangeable
 with the released dataset, which uses the full ensemble.
-
-## Use the released dataset
-
-See [Get the data](#get-the-data) at the top of this page. The dataset's format, encoding, percentile layers, tile
-index, STAC catalogue and known caveats are described in [`docs/dataset.md`](docs/dataset.md).
 
 ## Reproduce the paper
 
