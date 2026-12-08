@@ -10,8 +10,8 @@ resembles land that later became a solar farm, two years before construction.
 > DOI [10.82226/543.d.000005](https://doi.org/10.82226/543.d.000005) ·
 > [browse the files](https://data.ceda.ac.uk/edc/d1/a329ff0a-54d5-4921-b641-d3a594817feb/data/version_0/solar_suitability_v1.0) ·
 > free and open (CC BY 4.0), held by the UK Energy Data Centre<br>
-> 📄 **Paper:** Rehman, Paletta & Song, *Global Solar Siting from Geospatial Embeddings*, Tackling Climate Change with
-> Machine Learning workshop, NeurIPS 2026 — [arXiv:2611.08831](https://arxiv.org/abs/2611.08831) ([citation](#citation))
+> 📄 **Paper:** Rehman, Paletta & Song, *Global Solar Siting from Geospatial Embeddings*, accepted as Spotlight paper in 
+> Tackling Climate Change with Machine Learning workshop, NeurIPS 2026 — [arXiv:2611.08831](https://arxiv.org/abs/2611.08831) ([citation](#citation))
 
 ![Global solar suitability](figures/global_suitability_map.png)
 
